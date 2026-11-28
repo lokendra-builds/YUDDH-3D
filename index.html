@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>YUDDH 3D – Free 3D Fighting Game in Your Browser</title>
+  <meta name="description" content="Play YUDDH 3D free in your browser: a 3D fighting game with four fighters, special powers, combos, throws and mocap martial arts. No download, no sign-up.">
+  <meta name="keywords" content="3D fighting game, browser fighting game, free online fighting game, WebGL game, martial arts game, player vs CPU">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://lokendra-builds.github.io/YUDDH-3D/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YUDDH 3D">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YUDDH 3D">
+  <meta property="og:title" content="YUDDH 3D – Free 3D Fighting Game in Your Browser">
+  <meta property="og:description" content="Four fighters, four special powers, one stormy lava arena. Play free in your browser.">
+  <meta property="og:url" content="https://lokendra-builds.github.io/YUDDH-3D/">
+  <meta property="og:image" content="https://lokendra-builds.github.io/YUDDH-3D/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YUDDH 3D – Free 3D Fighting Game in Your Browser">
+  <meta name="twitter:description" content="Four fighters, four special powers, one stormy lava arena. Play free in your browser.">
+  <meta name="twitter:image" content="https://lokendra-builds.github.io/YUDDH-3D/og-image.jpg">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "YUDDH 3D", "description": "Free 3D fighting game that runs in your web browser. Pick one of four fighters, each with a unique special power, and fight the CPU in a stormy volcanic arena.", "url": "https://lokendra-builds.github.io/YUDDH-3D/", "image": "https://lokendra-builds.github.io/YUDDH-3D/og-image.jpg", "genre": ["Fighting", "Action", "3D"], "gamePlatform": ["Web browser"], "applicationCategory": "Game", "operatingSystem": "Any (WebGL browser)", "playMode": "SinglePlayer", "inLanguage": "en", "numberOfPlayers": {"@type": "QuantitativeValue", "value": 1}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "character": [{"@type": "Person", "name": "VEER"}, {"@type": "Person", "name": "KAAL"}, {"@type": "Person", "name": "BIJLI"}, {"@type": "Person", "name": "GAJRAJ"}]}</script>
+  <link rel="stylesheet" href="style.css">
+  <script>/* touch UI class before first paint (js/touch.js also adds it on first touch) */try{if(matchMedia('(pointer: coarse)').matches||/[?&]touch=1/.test(location.search))document.documentElement.classList.add('touch')}catch(e){}</script>
+  <script type="importmap">
+    {"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+  </script>
+  <script type="module" src="js/boot.js"></script>
+  <script>
+    /* FIGHT before the game modules finish loading: remember it, main.js starts the match when ready */
+    (function () {
+      function queue() { if (window.__gameReady) return; window.__pendingStart = true; var b = document.getElementById('start-btn'); if (b) b.classList.add('queued'); }
+      /* hit-test by position: boot.js covers the page with its loading overlay as soon as the pointer moves, so the press may land on the overlay */
+      function onBtn(e) {
+        var b = document.getElementById('start-btn'); if (!b || window.__gameReady) return;
+        var r = b.getBoundingClientRect();
+        if ((e.target.closest && e.target.closest('#start-btn')) || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && r.width)) queue();
+      }
+      document.addEventListener('pointerdown', onBtn, true);
+      document.addEventListener('click', onBtn, true);
+      document.addEventListener('keydown', function (e) { if (e.code === 'Enter' && !(e.target.closest && e.target.closest('button, summary, input'))) queue(); }, true);
+    })();
+  </script>
+</head>
+<body>
+  <noscript><div style="padding:24px;color:#eee;font:16px sans-serif;background:#0b0d14">
+    <h1>YUDDH 3D – Free 3D Fighting Game</h1>
+    <p>YUDDH 3D is a free browser 3D fighting game with four fighters (VEER, KAAL, BIJLI, GAJRAJ), unique special powers, combos and throws. Please enable JavaScript and use a WebGL-capable browser to play.</p>
+  </div></noscript>
+  <main id="game">
+  <div id="app" role="img" aria-label="3D fighting arena"></div>
+
+  <!-- ===== In-game HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="player-block p1">
+        <div class="name-row">
+          <span id="p1-name" class="fighter-name">VEER</span>
+          <span id="p1-wins" class="wins" role="img" aria-label="Player rounds won: 0"><span class="win-pip"></span><span class="win-pip"></span></span>
+        </div>
+        <div class="hp-frame">
+          <div class="hp-track" id="p1-hp" role="progressbar" aria-label="Player health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="p1-hp-dmg" class="hp-dmg" style="width:100%"></div>
+            <div id="p1-hp-fill" class="hp-fill" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="power-row">
+          <span class="power-label">POWER</span>
+          <div class="power-bar" id="p1-power" role="progressbar" aria-label="Player power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="power-fill" id="p1-power-fill"></div><div class="power-mid"></div></div>
+        </div>
+      </div>
+
+      <div class="timer-block">
+        <div id="timer" role="timer" aria-label="Round time left">60</div>
+      </div>
+
+      <div class="player-block p2">
+        <div class="name-row">
+          <span id="p2-wins" class="wins" role="img" aria-label="CPU rounds won: 0"><span class="win-pip"></span><span class="win-pip"></span></span>
+          <span id="p2-name" class="fighter-name">KAAL</span>
+        </div>
+        <div class="hp-frame">
+          <div class="hp-track" id="p2-hp" role="progressbar" aria-label="CPU health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="p2-hp-dmg" class="hp-dmg" style="width:100%"></div>
+            <div id="p2-hp-fill" class="hp-fill" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="power-row">
+          <div class="power-bar" id="p2-power" role="progressbar" aria-label="CPU power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="power-fill" id="p2-power-fill"></div><div class="power-mid"></div></div>
+          <span class="power-label">POWER</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="combo-p1" class="combo"></div>
+    <div id="combo-p2" class="combo"></div>
+
+    <div id="special-p1" class="special-callout"></div>
+    <div id="special-p2" class="special-callout"></div>
+
+    <div id="announce" role="status" aria-live="assertive"></div>
+
+    <div class="hint-bar kbd-only">J punch · K kick · U power · L block · Q/E sidestep · P pause</div>
+
+    <!-- touch controls (shown on touch devices only, see js/touch.js) -->
+    <div id="touch-controls" class="touch-only">
+      <div id="tc-stick-zone" class="tc-stick-zone" aria-hidden="true">
+        <div id="tc-stick" class="tc-stick"><div class="tc-knob"></div></div>
+      </div>
+      <button type="button" id="tc-pause" class="tc-btn tc-pause" aria-label="Pause">II</button>
+      <div class="tc-actions">
+        <button type="button" class="tc-btn tc-side" data-key="KeyQ" aria-label="Sidestep in (Q)">SIDE ▲</button>
+        <button type="button" class="tc-btn tc-side" data-key="KeyE" aria-label="Sidestep out (E)">SIDE ▼</button>
+        <div class="tc-diamond">
+          <button type="button" class="tc-btn tc-u" data-key="KeyU" aria-label="Special power (U)">POWER</button>
+          <button type="button" class="tc-btn tc-j" data-key="KeyJ" aria-label="Punch (J)">PUNCH</button>
+          <button type="button" class="tc-btn tc-t" data-key="KeyJ KeyK" aria-label="Throw (J + K)">THROW</button>
+          <button type="button" class="tc-btn tc-k" data-key="KeyK" aria-label="Kick (K)">KICK</button>
+          <button type="button" class="tc-btn tc-l" data-key="KeyL" aria-label="Block (L)">BLOCK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <div id="menu" class="overlay">
+    <div class="panel menu-panel">
+      <h1 class="game-title">YUDDH <span>3D</span></h1>
+      <p class="subtitle">Do Yoddha · Ek Arena · Koi Daya Nahi</p>
+
+      <h2 class="section-label">Choose Your Fighter</h2>
+      <div id="char-grid">
+          <button class="char-card selected" data-id="veer" style="--c1:#1d3d91;--c2:#ff8f00">
+            <div class="char-portrait"><span class="char-initial">V</span></div>
+            <div class="char-name">VEER</div>
+            <div class="char-title">Agni Yoddha</div>
+            <div class="char-power"><b>U</b> AGNI MUKKA</div>
+            <div class="char-desc">Flaming dash punch that launches the enemy.</div>
+            <div class="char-stats">
+              <div class="stat"><span>POWER</span><i style="--v:0.65"></i></div>
+              <div class="stat"><span>SPEED</span><i style="--v:0.65"></i></div>
+              <div class="stat"><span>HEALTH</span><i style="--v:0.6"></i></div>
+            </div>
+          </button>
+          <button class="char-card" data-id="kaal" style="--c1:#3d0b0e;--c2:#7e57c2">
+            <div class="char-portrait"><span class="char-initial">K</span></div>
+            <div class="char-name">KAAL</div>
+            <div class="char-title">Chhaya Shikari</div>
+            <div class="char-power"><b>U</b> CHHAYA VAAR</div>
+            <div class="char-desc">Vanishes, reappears behind you — unblockable.</div>
+            <div class="char-stats">
+              <div class="stat"><span>POWER</span><i style="--v:0.55"></i></div>
+              <div class="stat"><span>SPEED</span><i style="--v:0.8"></i></div>
+              <div class="stat"><span>HEALTH</span><i style="--v:0.5"></i></div>
+            </div>
+          </button>
+          <button class="char-card" data-id="bijli" style="--c1:#00897b;--c2:#4fc3f7">
+            <div class="char-portrait"><span class="char-initial">B</span></div>
+            <div class="char-name">BIJLI</div>
+            <div class="char-title">Toofani Rani</div>
+            <div class="char-power"><b>U</b> VAJRA BAAN</div>
+            <div class="char-desc">Lightning orb from range. Sidestep to dodge it!</div>
+            <div class="char-stats">
+              <div class="stat"><span>POWER</span><i style="--v:0.45"></i></div>
+              <div class="stat"><span>SPEED</span><i style="--v:0.95"></i></div>
+              <div class="stat"><span>HEALTH</span><i style="--v:0.38"></i></div>
+            </div>
+          </button>
+          <button class="char-card" data-id="gajraj" style="--c1:#6d4c41;--c2:#ffb300">
+            <div class="char-portrait"><span class="char-initial">G</span></div>
+            <div class="char-name">GAJRAJ</div>
+            <div class="char-title">Parvat Pehalwan</div>
+            <div class="char-power"><b>U</b> BHOOKAMP</div>
+            <div class="char-desc">Ground slam shockwave. Jump over it or crouch-block.</div>
+            <div class="char-stats">
+              <div class="stat"><span>POWER</span><i style="--v:0.95"></i></div>
+              <div class="stat"><span>SPEED</span><i style="--v:0.35"></i></div>
+              <div class="stat"><span>HEALTH</span><i style="--v:0.95"></i></div>
+            </div>
+          </button>
+      </div>
+      <p id="cpu-pick" aria-live="polite">Opponent: random</p>
+
+      <div class="menu-bottom">
+        <div class="diff-block">
+          <h2 class="section-label" id="diff-label">Difficulty</h2>
+          <div class="diff-row" role="group" aria-labelledby="diff-label">
+            <button class="diff-btn" data-diff="easy" aria-pressed="false">Easy</button>
+            <button class="diff-btn selected" data-diff="normal" aria-pressed="true">Normal</button>
+            <button class="diff-btn" data-diff="hard" aria-pressed="false">Hard</button>
+          </div>
+          <h2 class="section-label" id="arena-label">Location</h2>
+          <div class="diff-row" id="arena-row" role="group" aria-labelledby="arena-label"><button type="button" class="diff-btn selected" data-arena="storm" aria-pressed="true" title="Rain, lightning and lava under a stormy night sky">Volcano Storm</button><button type="button" class="diff-btn" data-arena="temple" aria-pressed="false" title="Ancient stone temple ring at dusk with drifting embers">Sunset Temple</button></div>
+        </div>
+
+        <button id="wardrobe-btn" class="big-btn alt">CUSTOMIZE<small>wardrobe</small></button>
+        <button id="start-btn" class="big-btn booting">FIGHT<small class="kbd-only">press Enter</small><small class="touch-only">tap to start</small><small class="boot-only" aria-hidden="true">loading…</small></button>
+      </div>
+
+      <details class="move-list">
+        <summary>Move List <span class="ml-arrow"></span></summary>
+        <ul id="controls-list"><li><b>J</b><span>Jab</span></li><li><b>J J J</b><span>Jab → Cross → Uppercut (launcher)</span></li><li><b>J K</b><span>Jab → High kick (knockdown)</span></li><li><b>K</b><span>Front kick</span></li><li><b>K K</b><span>Front kick → Spin kick (knockdown)</span></li><li><b>S + J</b><span>Low punch</span></li><li><b>S + K</b><span>Sweep (knockdown)</span></li><li><b>W then K</b><span>Jump kick</span></li><li><b>J + K</b><span>Throw (close, unblockable; J + K to escape)</span></li><li><b>U</b><span>SPECIAL POWER (needs half power bar)</span></li><li><b>Q / E</b><span>Sidestep in / out (dodge)</span></li><li><b>Hold back or L</b><span>Block high &amp; mid</span></li><li><b>Hold S + back / L</b><span>Block low</span></li></ul>
+      </details>
+      <details class="move-list about">
+        <summary>About the Game <span class="ml-arrow"></span></summary>
+        <div class="about-body">
+          <p><b>YUDDH 3D</b> is a free 3D fighting game that runs entirely in your web browser using WebGL. No download or sign-up. Fight the computer (player vs CPU) on Easy, Normal or Hard in a stormy volcanic arena with rain, lightning and lava.</p>
+          <h2>Fighters and special powers</h2>
+          <ul>
+            <li><b>VEER</b> – balanced striker. Special: <i>Agni Mukka</i>, a flaming dash punch.</li>
+            <li><b>KAAL</b> – fast shadow fighter. Special: <i>Chhaya Vaar</i>, a shadow-step hook strike.</li>
+            <li><b>BIJLI</b> – agile zoner. Special: <i>Vajra Baan</i>, a lightning orb projectile.</li>
+            <li><b>GAJRAJ</b> – heavy wrestler. Special: <i>Bhookamp</i>, an earthquake ground slam.</li>
+          </ul>
+          <h2>Features</h2>
+          <ul>
+            <li>Combos, high / mid / low attacks, blocking, sidestep, launchers and throws</li>
+            <li>Motion-captured martial-arts animation and ragdoll knockdowns</li>
+            <li>Wardrobe: three outfits per fighter with custom colours</li>
+            <li>Graphics quality presets (press G) for slower devices</li>
+          </ul>
+          <h2>Controls</h2>
+          <p>Move with W A S D or arrow keys. J punch, K kick, U special power, L block, Q / E sidestep, J + K throw, P pause, M mute.</p>
+          <p>On phones and tablets, turn the device to landscape: a virtual joystick on the left moves your fighter and on-screen PUNCH, KICK, POWER, BLOCK, THROW and SIDE buttons on the right attack and defend.</p>
+          <p class="credits">Credits: character models Microsoft Rocketbox (MIT), mannequin and animations Quaternius (CC0), motion capture from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217), rendering by three.js (MIT).</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ===== Wardrobe (character edit) ===== -->
+  <div id="wardrobe" class="overlay hidden" role="dialog" aria-label="Wardrobe">
+    <div id="wd-stage" role="img" aria-label="Fighter preview, drag to rotate">
+      <div class="wd-stage-hint" aria-hidden="true">drag to rotate</div>
+    </div>
+    <div class="panel wd-panel">
+      <h2 class="wd-title">WARDROBE</h2>
+      <div id="wd-tabs" class="wd-tabs"></div>
+      <div class="wd-who"><span id="wd-name">VEER</span><span id="wd-variant-name">Agni Flame</span></div>
+      <h3 class="section-label">Style</h3>
+      <div id="wd-variants" class="wd-variants"></div>
+      <h3 class="section-label">Colours</h3>
+      <div id="wd-colors" class="wd-colors"></div>
+      <div id="wd-toggles" class="wd-toggles"></div>
+      <div id="wd-status" class="wd-status" role="status">&nbsp;</div>
+      <div class="wd-buttons">
+        <button id="wd-reset" class="diff-btn">Reset</button>
+        <button id="wd-done" class="big-btn">DONE<small>auto-saved</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Pause menu (P / Esc / touch II) ===== -->
+  <div id="pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="panel pause-panel">
+      <h2 class="pause-title" id="pause-title">PAUSED</h2>
+
+      <div class="pm-view" data-view="main">
+        <div class="pause-sub kbd-only">P / Esc to resume · arrows to move</div>
+        <div class="pm-list">
+          <button type="button" class="pm-item primary" data-act="resume">Resume</button>
+          <button type="button" class="pm-item" data-act="restart-round">Restart Round</button>
+          <button type="button" class="pm-item" data-act="restart-match">Restart Match</button>
+          <button type="button" class="pm-item" data-act="view-fighter">Change Fighter</button>
+          <button type="button" class="pm-item" data-act="view-arena">Change Location</button>
+          <div class="pm-row" role="group" aria-labelledby="pm-diff-label">
+            <span class="pm-row-label" id="pm-diff-label">Difficulty</span>
+            <button type="button" class="diff-btn" data-diff="easy" aria-pressed="false">Easy</button>
+            <button type="button" class="diff-btn selected" data-diff="normal" aria-pressed="true">Normal</button>
+            <button type="button" class="diff-btn" data-diff="hard" aria-pressed="false">Hard</button>
+          </div>
+          <button type="button" class="pm-item alt" data-act="quit">Main Menu</button>
+        </div>
+      </div>
+
+      <div class="pm-view hidden" data-view="fighter">
+        <h3 class="section-label">Your Fighter</h3>
+        <div class="pm-pick" id="pm-p1" role="group" aria-label="Your fighter"></div>
+        <h3 class="section-label">Opponent</h3>
+        <div class="pm-pick" id="pm-p2" role="group" aria-label="Opponent"></div>
+        <div class="pm-actions">
+          <button type="button" class="pm-item alt" data-act="back">Back</button>
+          <button type="button" class="pm-item primary" data-act="apply-fighter">Fight!</button>
+        </div>
+      </div>
+
+      <div class="pm-view hidden" data-view="arena">
+        <h3 class="section-label">Location</h3>
+        <div class="pm-pick pm-arenas" id="pm-arena" role="group" aria-label="Location"></div>
+        <div class="pm-actions">
+          <button type="button" class="pm-item alt" data-act="back">Back</button>
+          <button type="button" class="pm-item primary" data-act="apply-arena">Fight!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Result ===== -->
+  <div id="result" class="overlay hidden" role="dialog" aria-labelledby="result-text">
+    <div class="panel result-panel">
+      <div id="result-text" role="status">YOU WIN</div>
+      <div class="result-buttons">
+        <button id="rematch-btn" class="big-btn">Rematch</button>
+        <button id="menu-btn" class="big-btn alt">Main Menu</button>
+      </div>
+    </div>
+  </div>
+  </main>
+
+  <!-- ===== Rotate prompt (touch devices in portrait) ===== -->
+  <div id="rotate" class="rotate-prompt" role="dialog" aria-labelledby="rotate-title">
+    <div class="rotate-phone" aria-hidden="true"></div>
+    <h2 id="rotate-title">Rotate your device</h2>
+    <p>YUDDH 3D plays in landscape. Turn your phone sideways to fight.</p>
+    <button type="button" id="rotate-dismiss" class="diff-btn">Continue anyway</button>
+  </div>
+</body>
+</html>

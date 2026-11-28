@@ -1,0 +1,14 @@
+{
+ "parts": {
+  "body": {
+   "color": "body_color.jpg",
+   "normal": "body_normal.jpg",
+   "rough": "body_rough.jpg"
+  },
+  "head": {
+   "color": "head_color.jpg",
+   "normal": "head_normal.jpg",
+   "rough": "head_rough.jpg"
+  }
+ }
+}
