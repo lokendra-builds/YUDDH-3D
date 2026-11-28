@@ -1,0 +1,27 @@
+# YUDDH 3D
+
+> YUDDH 3D is a free 3D fighting game that runs in the web browser (WebGL, three.js). Single player vs CPU, no download or sign-up. Original characters and setting inspired by Indian martial traditions.
+
+## Play
+- [Play YUDDH 3D](https://lokendra-builds.github.io/YUDDH-3D/): opens the game; best on desktop with a keyboard.
+
+## Fighters
+- VEER: balanced striker. Special power "Agni Mukka", a flaming dash punch.
+- KAAL: fast shadow fighter in a hood. Special power "Chhaya Vaar", a shadow-step hook.
+- BIJLI: agile zoner. Special power "Vajra Baan", a thrown lightning orb.
+- GAJRAJ: heavy wrestler. Special power "Bhookamp", an earthquake ground slam.
+
+## Gameplay
+- Combos, high/mid/low attacks, blocking, sidestep, launchers, knockdowns and throws (J+K).
+- Power meter fills while fighting; specials cost half the bar.
+- CPU difficulty: Easy, Normal, Hard. Best of 3 rounds, 60-second timer.
+- Wardrobe: three outfits per fighter, custom colours, saved in the browser.
+- Graphics presets High / Medium / Low (press G).
+
+## Controls
+- Move: W A S D or arrow keys. J punch, K kick, U special, L block, Q/E sidestep, J+K throw, P pause, M mute.
+
+## Credits
+- Character models: Microsoft Rocketbox (MIT). Mannequin and animations: Quaternius (CC0).
+- Motion capture: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), created with funding from NSF EIA-0196217.
+- Rendering: three.js (MIT). Price: free.

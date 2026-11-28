@@ -1,0 +1,33 @@
+Motion-capture kicks and strikes (BVH)
+==========================
+
+Files
+  cmu135_04_front_kick.bvh  - CMU subject 135 trial 04 "Front Kick"   (mae geri),     source frames 316-420 @120fps
+  cmu135_07_roundhouse.bvh  - CMU subject 135 trial 07 "Mawashigeri"  (roundhouse),   source frames 710-832 @120fps
+  cmu135_11_side_kick.bvh   - CMU subject 135 trial 11 "Yokogeri"     (side kick),    source frames 556-704 @120fps
+  cmu13_17_uppercut.bvh     - CMU subject 13  trial 17 "boxing"       (rear uppercut -> uppercut),        source frames 1281-1389 @120fps
+  cmu14_01_hook.bvh         - CMU subject 14  trial 01 "boxing"       (looping right hook -> chhayaVaar), source frames 2813-2917 @120fps
+  cmu85_04_sweep.bvh        - CMU subject 85  trial 04 "FancyFootWork" (breakdance low leg sweep -> sweep), source frames 749-853 @120fps
+  cmu75_16_jump_kick.bvh    - CMU subject 75  trial 16 "jump kick"    (airborne front kick -> jumpKick),  source frames 213-281 @120fps
+  cmu135_09_oizuki.bvh      - CMU subject 135 trial 09 "Oiduki"       (stepping lunge punch -> agniMukka), source frames 233-361 @120fps
+  cmu86_01_jump_slam.bvh    - CMU subject 86  trial 01 "jumps kicks and punches" (two-footed jump + squat landing
+                              -> bhookamp, procedural two-fist pound on top), source frames 673-877 @120fps
+  cmu15_12_overhead_throw.bvh - CMU subject 15 trial 12 "basketball ...; throw ball" (two-handed overhead
+                              throw -> vajraBaan, orb released at source frame 2621), source frames 2441-2721 @120fps
+  (the J+K shoulder throw has no fitting CMU trial and stays hand-keyed, with arm IK onto the opponent.)
+
+Each file keeps the original hierarchy, frame 0 is the release's added T-pose (used as the
+retarget reference), followed by the trimmed kick frames resampled to 60 fps (every 2nd frame,
+values rounded to 3 decimals). Retargeted at load time onto the game skeleton by js/mocap.js.
+
+Source
+  CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
+  via the "Motionbuilder-friendly" BVH conversion by Bruce Hahne (cgspeed.com, 2010 release),
+  mirrored at https://github.com/sfd158/cmu-mocap (data/135/, data/013/, data/014/, data/075/, data/085/, data/086/, data/015/).
+
+Licence / terms (from mocap.cs.cmu.edu, quoted in the release's READMEFIRST.txt)
+  "Use this data!  This data is free for use in research and commercial projects worldwide."
+
+Acknowledgement
+  The data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217.
